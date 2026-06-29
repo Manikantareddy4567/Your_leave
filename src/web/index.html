@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Leave Management System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css?v=1.6">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-plane-departure"></i>
+                </div>
+                <h2>Off<span>Time</span></h2>
+            </div>
+            
+            <div class="sidebar-user-card" id="sidebar-user-card">
+                <div class="user-avatar" id="sidebar-user-avatar">--</div>
+                <div class="user-info-text">
+                    <h4 id="sidebar-user-name">Loading...</h4>
+                    <span id="sidebar-user-role" class="badge">guest</span>
+                </div>
+                <button class="logout-btn" id="open-change-pwd-btn" title="Change Password" style="margin-right: 4px;">
+                    <i class="fa-solid fa-key"></i>
+                </button>
+                <button class="logout-btn" id="logout-btn" title="Sign Out">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+            
+            <div class="user-profile-selector" style="display: none;">
+                <label for="employee-select"><i class="fa-solid fa-user-circle"></i> Switch Profile</label>
+                <div class="custom-select-wrapper">
+                    <select id="employee-select">
+                        <!-- Loaded dynamically -->
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="request">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    <span>Request Leave</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>My History</span>
+                </a>
+                <a href="#" class="nav-item manager-only" data-tab="approvals" style="display: none;">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <span>Pending Approvals</span>
+                    <span class="badge" id="pending-count">0</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="profiles">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Manage Profiles</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="active-profile-card">
+                    <div class="avatar" id="profile-avatar">--</div>
+                    <div class="profile-info">
+                        <h4 id="profile-name">Loading...</h4>
+                        <p id="profile-role">role</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1 id="page-title-text">Dashboard</h1>
+                    <p id="page-subtitle-text">Overview of your leave balances and status</p>
+                </div>
+                <div class="top-bar-actions">
+                    <div class="date-badge">
+                        <i class="fa-solid fa-calendar"></i>
+                        <span id="current-date">--</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="dashboard-tab" class="tab-content active">
+                <!-- Stat Cards / Leave Balances -->
+                <div class="section-title">
+                    <h3>Your Leave Balances <span class="year-label" id="current-year">2026</span></h3>
+                </div>
+                <div class="balances-grid">
+                    <div class="balance-card casual">
+                        <div class="card-bg-glow"></div>
+                        <div class="card-header">
+                            <div class="icon-box">
+                                <i class="fa-solid fa-umbrella-beach"></i>
+                            </div>
+                            <span class="card-title">Casual Leave</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring" width="120" height="120">
+                                    <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                    <circle class="progress-ring-circle" id="casual-ring" stroke="var(--primary)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                </svg>
+                                <div class="progress-ring-text">
+                                    <span class="days-left" id="casual-left">0</span>
+                                    <span class="days-total">/ 12 left</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="footer-stat"><i class="fa-solid fa-circle-check"></i> <strong id="casual-used">0</strong> used</span>
+                            <span class="footer-stat"><i class="fa-solid fa-circle-minus"></i> <strong id="casual-total">12</strong> allocated</span>
+                        </div>
+                    </div>
+
+                    <div class="balance-card sick">
+                        <div class="card-bg-glow"></div>
+                        <div class="card-header">
+                            <div class="icon-box">
+                                <i class="fa-solid fa-kit-medical"></i>
+                            </div>
+                            <span class="card-title">Sick Leave</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring" width="120" height="120">
+                                    <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                    <circle class="progress-ring-circle" id="sick-ring" stroke="var(--secondary)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                </svg>
+                                <div class="progress-ring-text">
+                                    <span class="days-left" id="sick-left">0</span>
+                                    <span class="days-total">/ 15 left</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="footer-stat"><i class="fa-solid fa-circle-check"></i> <strong id="sick-used">0</strong> used</span>
+                            <span class="footer-stat"><i class="fa-solid fa-circle-minus"></i> <strong id="sick-total">15</strong> allocated</span>
+                        </div>
+                    </div>
+
+                    <div class="balance-card annual">
+                        <div class="card-bg-glow"></div>
+                        <div class="card-header">
+                            <div class="icon-box">
+                                <i class="fa-solid fa-plane"></i>
+                            </div>
+                            <span class="card-title">Annual Leave</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring" width="120" height="120">
+                                    <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                    <circle class="progress-ring-circle" id="annual-ring" stroke="var(--tertiary)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                </svg>
+                                <div class="progress-ring-text">
+                                    <span class="days-left" id="annual-left">0</span>
+                                    <span class="days-total">/ 21 left</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <span class="footer-stat"><i class="fa-solid fa-circle-check"></i> <strong id="annual-used">0</strong> used</span>
+                            <span class="footer-stat"><i class="fa-solid fa-circle-minus"></i> <strong id="annual-total">21</strong> allocated</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Quick Request Form -->
+                    <div class="grid-card form-card">
+                        <div class="grid-card-header">
+                            <h3><i class="fa-solid fa-paper-plane"></i> Quick Leave Request</h3>
+                        </div>
+                        <div class="grid-card-body">
+                            <form id="leave-request-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="leave-type"><i class="fa-solid fa-list"></i> Leave Type</label>
+                                        <div class="custom-select-wrapper">
+                                            <select id="leave-type" required>
+                                                <option value="casual">Casual Leave</option>
+                                                <option value="sick">Sick Leave</option>
+                                                <option value="annual">Annual Leave</option>
+                                            </select>
+                                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row split">
+                                    <div class="form-group">
+                                        <label for="start-date"><i class="fa-solid fa-calendar-day"></i> Start Date</label>
+                                        <input type="date" id="start-date" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="end-date"><i class="fa-solid fa-calendar-day"></i> End Date</label>
+                                        <input type="date" id="end-date" required>
+                                    </div>
+                                </div>
+
+                                <div class="working-days-calculator" id="days-calc-box" style="display: none;">
+                                    <div class="calc-details">
+                                        <span>Estimated Days:</span>
+                                        <strong id="calc-days-val">0 working days</strong>
+                                    </div>
+                                    <p class="calc-note"><i class="fa-solid fa-info-circle"></i> Weekends (Sat/Sun) are automatically excluded.</p>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="reason"><i class="fa-solid fa-comment-dots"></i> Reason for Leave</label>
+                                    <textarea id="reason" placeholder="Please specify the reason for your leave..." rows="3" required></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+                                    <span>Submit Request</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Recent Requests -->
+                    <div class="grid-card list-card">
+                        <div class="grid-card-header">
+                            <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Requests</h3>
+                            <a href="#" class="view-all-link" id="view-all-history-btn">View All</a>
+                        </div>
+                        <div class="grid-card-body">
+                            <div class="requests-list" id="recent-requests-container">
+                                <!-- Loaded dynamically -->
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-folder-open"></i>
+                                    <p>No recent requests found</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Request Leave Tab (dedicated view of the form) -->
+            <section id="request-tab" class="tab-content">
+                <div class="content-card max-w-600">
+                    <h2>Submit Leave Request</h2>
+                    <p class="section-desc">Create a new leave request. Balances are automatically checked, and approval workflows are initiated.</p>
+                    
+                    <form id="dedicated-request-form">
+                        <div class="form-group">
+                            <label for="dedicated-leave-type"><i class="fa-solid fa-list"></i> Leave Type</label>
+                            <div class="custom-select-wrapper">
+                                <select id="dedicated-leave-type" required>
+                                    <option value="casual">Casual Leave</option>
+                                    <option value="sick">Sick Leave</option>
+                                    <option value="annual">Annual Leave</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-row split">
+                            <div class="form-group">
+                                <label for="dedicated-start-date"><i class="fa-solid fa-calendar-day"></i> Start Date</label>
+                                <input type="date" id="dedicated-start-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="dedicated-end-date"><i class="fa-solid fa-calendar-day"></i> End Date</label>
+                                <input type="date" id="dedicated-end-date" required>
+                            </div>
+                        </div>
+
+                        <div class="working-days-calculator" id="dedicated-days-calc-box" style="display: none;">
+                            <div class="calc-details">
+                                <span>Estimated Days:</span>
+                                <strong id="dedicated-calc-days-val">0 working days</strong>
+                            </div>
+                            <p class="calc-note"><i class="fa-solid fa-info-circle"></i> Weekends (Sat/Sun) are automatically excluded.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dedicated-reason"><i class="fa-solid fa-comment-dots"></i> Reason for Leave</label>
+                            <textarea id="dedicated-reason" placeholder="Please specify the reason for your leave..." rows="4" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block" id="dedicated-submit-btn">
+                            <span>Submit Request</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- My History Tab (dedicated view of history table) -->
+            <section id="history-tab" class="tab-content">
+                <div class="content-card">
+                    <div class="card-header-flex">
+                        <h2>Leave History & Status</h2>
+                        <div class="filters">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="PENDING">Pending</button>
+                            <button class="filter-btn" data-filter="APPROVED">Approved</button>
+                            <button class="filter-btn" data-filter="REJECTED">Rejected</button>
+                            <button class="filter-btn" data-filter="CANCELLED">Cancelled</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Leave Type</th>
+                                    <th>Period</th>
+                                    <th>Working Days</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Approved By</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pending Approvals Tab (Manager view) -->
+            <section id="approvals-tab" class="tab-content">
+                <div class="content-card">
+                    <h2>Pending Approvals</h2>
+                    <p class="section-desc">Approve or reject leave requests submitted by your team members.</p>
+
+                    <div class="pending-approvals-grid" id="pending-approvals-container">
+                        <!-- Dynamic approvals cards -->
+                        <div class="empty-state">
+                            <i class="fa-solid fa-square-check"></i>
+                            <p>No pending approvals. All clean!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Manage Profiles Tab -->
+            <section id="profiles-tab" class="tab-content">
+                <div class="content-card">
+                    <div class="card-header-flex">
+                        <h2>Employee Profiles</h2>
+                        <button class="btn btn-primary" id="add-profile-btn">
+                            <i class="fa-solid fa-user-plus"></i> Add Profile
+                        </button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Role</th>
+                                    <th>Created At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="profiles-table-body">
+                                <!-- Dynamic rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Employee Modal -->
+    <div class="modal-backdrop" id="profile-modal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Create Employee Profile</h3>
+                <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="profile-form">
+                    <input type="hidden" id="modal-employee-id">
+                    
+                    <div class="form-group">
+                        <label for="modal-name"><i class="fa-solid fa-user"></i> Full Name</label>
+                        <input type="text" id="modal-name" required placeholder="e.g. John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                        <input type="email" id="modal-email" required placeholder="e.g. john@company.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-dept"><i class="fa-solid fa-building"></i> Department</label>
+                        <input type="text" id="modal-dept" required placeholder="e.g. Engineering">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-role"><i class="fa-solid fa-user-tag"></i> Role</label>
+                        <div class="custom-select-wrapper">
+                            <select id="modal-role" required>
+                                <option value="employee">Employee</option>
+                                <option value="manager">Manager</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-password"><i class="fa-solid fa-lock"></i> Password <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: normal;">(leave blank to keep current or use default)</span></label>
+                        <input type="password" id="modal-password" placeholder="e.g. password123">
+                    </div>
+
+                    <div class="modal-footer" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 28px;">
+                        <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="modal-submit-btn">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal-backdrop" id="change-pwd-modal" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Change Password</h3>
+                <button class="modal-close-btn" id="change-pwd-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="change-pwd-form">
+                    <div class="form-group">
+                        <label for="change-pwd-current"><i class="fa-solid fa-key"></i> Current Password</label>
+                        <input type="password" id="change-pwd-current" required placeholder="Enter current password">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="change-pwd-new"><i class="fa-solid fa-lock"></i> New Password</label>
+                        <input type="password" id="change-pwd-new" required placeholder="Enter new password (min. 6 chars)">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="change-pwd-confirm"><i class="fa-solid fa-check-double"></i> Confirm New Password</label>
+                        <input type="password" id="change-pwd-confirm" required placeholder="Confirm new password">
+                    </div>
+
+                    <div class="modal-footer" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 28px;">
+                        <button type="button" class="btn btn-secondary" id="change-pwd-cancel-btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="change-pwd-submit-btn">Update Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page Overlay -->
+    <div class="login-backdrop" id="login-backdrop" style="display: flex;">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fa-solid fa-umbrella-beach"></i>
+                </div>
+                <h1>Off<span>Time</span> Leave Portal</h1>
+                <p>Sign in to request leave, view balances, or approve team requests.</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                    <input type="email" id="login-email" required placeholder="e.g. alice@company.com">
+                </div>
+                
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                        <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                        <a href="#" id="forgot-password-link" style="font-size: 0.76rem; color: var(--primary); text-decoration: none; margin-bottom: 6px;">Forgot Password?</a>
+                    </div>
+                    <input type="password" id="login-password" required placeholder="Enter your password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">
+                    <span>Sign In</span>
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Wrapper -->
+    <div class="toast-wrapper" id="toast-wrapper"></div>
+    
+    <!-- Script -->
+    <script src="app.js?v=1.6"></script>
+</body>
+</html>

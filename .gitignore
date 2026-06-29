@@ -1,0 +1,34 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Databases (Local SQLite instance)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Virtual Environment
+myenv/
+venv/
+ENV/
+env/
+
+# IDE files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Agent Scratch Directories & Logs
+.gemini/
+.agents/
+verify_*.py
+dump_*.py
+search_*.py
+check_*.py
